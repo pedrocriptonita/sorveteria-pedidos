@@ -73,8 +73,8 @@ class MercadoPagoProvider implements PspProvider {
       Date.now() + (input.expiraEmSegundos ?? env.pixExpiracaoSegundos) * 1000,
     );
 
-    // Formata a data de expiração no formato ISO sem milissegundos (MP exige)
-    const dateOfExpiration = expiraEm.toISOString().replace(/\.\d{3}Z$/, "-03:00");
+    // Formato ISO 8601 completo aceito pelo Mercado Pago (ex.: 2026-10-24T21:42:52.353Z)
+    const dateOfExpiration = expiraEm.toISOString();
 
     const response = await paymentClient.create({
       body: {
@@ -96,7 +96,11 @@ class MercadoPagoProvider implements PspProvider {
                 }
               : undefined,
         },
-        notification_url: `${env.appUrl}/api/webhooks/psp`,
+        // Mercado Pago exige URL pública HTTPS para notification_url.
+        // Em localhost/dev, omitimos para não quebrar a criação da cobrança.
+        notification_url: env.appUrl.startsWith("https://")
+          ? `${env.appUrl}/api/webhooks/psp`
+          : undefined,
       },
     });
 
