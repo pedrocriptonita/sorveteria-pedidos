@@ -92,32 +92,51 @@ function limitesDoMes(mes: string): { inicio: Date; fim: Date } {
   return { inicio, fim };
 }
 
-/** Dashboard do dia: pedidos recebidos, entregues, cancelados e repasse ao entregador. */
+/** Dashboard do dia: pedidos recebidos, em andamento, entregues, cancelados, faturamento e repasse ao entregador. */
 export async function getDashboardHoje(): Promise<DashboardHoje> {
   const desde = inicioDeHoje();
-  const [recebidos, entregues, cancelados, entregas] = await Promise.all([
-    prisma.pedido.count({ where: { createdAt: { gte: desde } } }),
-    prisma.pedido.count({
-      where: { createdAt: { gte: desde }, status: "ENTREGUE" },
-    }),
-    prisma.pedido.count({
-      where: { createdAt: { gte: desde }, status: "CANCELADO" },
-    }),
-    // Repasse ao entregador: taxa das entregas (DELIVERY) já ENTREGUES hoje.
-    prisma.pedido.aggregate({
-      _sum: { taxaEntrega: true },
-      _count: true,
-      where: {
-        createdAt: { gte: desde },
-        status: "ENTREGUE",
-        tipoEntrega: "DELIVERY",
-      },
-    }),
-  ]);
+  const [recebidos, emAndamento, entregues, cancelados, faturamento, entregas] =
+    await Promise.all([
+      prisma.pedido.count({ where: { createdAt: { gte: desde } } }),
+      prisma.pedido.count({
+        where: {
+          createdAt: { gte: desde },
+          status: {
+            notIn: ["AGUARDANDO_PAGAMENTO", "ENTREGUE", "CANCELADO"],
+          },
+        },
+      }),
+      prisma.pedido.count({
+        where: { createdAt: { gte: desde }, status: "ENTREGUE" },
+      }),
+      prisma.pedido.count({
+        where: { createdAt: { gte: desde }, status: "CANCELADO" },
+      }),
+      prisma.pedido.aggregate({
+        _sum: { total: true },
+        where: {
+          createdAt: { gte: desde },
+          status: { notIn: [...STATUS_NAO_FATURADO] },
+        },
+      }),
+      // Repasse ao entregador: taxa das entregas (DELIVERY) já ENTREGUES hoje.
+      prisma.pedido.aggregate({
+        _sum: { taxaEntrega: true },
+        _count: true,
+        where: {
+          createdAt: { gte: desde },
+          status: "ENTREGUE",
+          tipoEntrega: "DELIVERY",
+        },
+      }),
+    ]);
   return {
     recebidos,
+    emAndamento,
     entregues,
     cancelados,
+    faturamentoHoje:
+      faturamento._sum.total === null ? 0 : Number(faturamento._sum.total),
     taxasEntregaHoje:
       entregas._sum.taxaEntrega === null ? 0 : Number(entregas._sum.taxaEntrega),
     qtdEntregasHoje: entregas._count,

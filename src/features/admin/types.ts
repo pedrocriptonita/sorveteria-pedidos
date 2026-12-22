@@ -116,8 +116,11 @@ export interface ClienteAdmin {
 /** Contagem de pedidos de hoje por situação. */
 export interface DashboardHoje {
   recebidos: number;
+  emAndamento: number;
   entregues: number;
   cancelados: number;
+  /** Faturamento total dos pedidos confirmados hoje. */
+  faturamentoHoje: number;
   /** Soma das taxas de entrega dos pedidos DELIVERY entregues hoje (repasse ao entregador). */
   taxasEntregaHoje: number;
   /** Quantidade de entregas (DELIVERY entregues hoje). */
