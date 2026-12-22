@@ -69,9 +69,14 @@ class MercadoPagoProvider implements PspProvider {
     const client = this.getClient();
     const paymentClient = new Payment(client);
 
-    const expiraEm = new Date(
-      Date.now() + (input.expiraEmSegundos ?? env.pixExpiracaoSegundos) * 1000,
+    // Mercado Pago exige no mínimo 30 minutos (1800s) para date_of_expiration no PIX;
+    // valores menores fazem a cobrança nascer já "cancelled / expired".
+    const MIN_EXPIRACAO_MP_SEGUNDOS = 30 * 60;
+    const segundos = Math.max(
+      input.expiraEmSegundos ?? env.pixExpiracaoSegundos,
+      MIN_EXPIRACAO_MP_SEGUNDOS,
     );
+    const expiraEm = new Date(Date.now() + segundos * 1000);
 
     // Formato ISO 8601 completo aceito pelo Mercado Pago (ex.: 2026-10-24T21:42:52.353Z)
     const dateOfExpiration = expiraEm.toISOString();
@@ -108,13 +113,23 @@ class MercadoPagoProvider implements PspProvider {
       throw new Error("Mercado Pago: resposta sem ID de pagamento.");
     }
 
+    const statusMapeado = mapStatus(
+      response.status ?? "pending",
+      response.status_detail ?? undefined,
+    );
+    if (statusMapeado === "CANCELADO" || statusMapeado === "EXPIRADO") {
+      throw new Error(
+        `Mercado Pago recusou ou expirou a cobrança ao criar (${response.status}: ${response.status_detail ?? "sem detalhe"}).`,
+      );
+    }
+
     const txData = response.point_of_interaction?.transaction_data;
     const qrCodeBase64 = txData?.qr_code_base64 ?? null;
     const copiaCola = txData?.qr_code ?? "";
 
     return {
       txid: String(response.id),
-      status: mapStatus(response.status ?? "pending", response.status_detail ?? undefined),
+      status: statusMapeado,
       valor: response.transaction_amount ?? input.valor,
       copiaCola,
       qrCode: qrCodeBase64 ? `data:image/png;base64,${qrCodeBase64}` : null,
