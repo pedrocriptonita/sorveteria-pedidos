@@ -225,7 +225,7 @@ export default async function AdminHome() {
                         {formatBRL(p.total)}
                       </span>
                       <Link
-                        href={`/pedido/${p.id}`}
+                        href={`/admin/pedidos/${p.id}`}
                         className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-700 transition hover:bg-neutral-100"
                       >
                         Ver

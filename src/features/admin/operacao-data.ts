@@ -7,6 +7,7 @@ import type {
   DashboardHoje,
   FaturamentoMes,
   MesOpcao,
+  PedidoAdminDetalhe,
   PedidoAdminResumo,
   ZonaAdmin,
 } from "./types";
@@ -67,6 +68,57 @@ export async function getPedidosAdmin(limit = 50): Promise<PedidoAdminResumo[]> 
     clienteTelefone: p.cliente.telefone,
     podeCancelar: !STATUS_TERMINAIS.includes(p.status),
   }));
+}
+
+/** Detalhe completo de um pedido para visualização isolada dentro do /admin. */
+export async function getPedidoAdminDetalhe(
+  id: string,
+): Promise<PedidoAdminDetalhe | null> {
+  const p = await prisma.pedido.findUnique({
+    where: { id },
+    include: {
+      cliente: { select: { nome: true, telefone: true } },
+      itens: { orderBy: { createdAt: "asc" } },
+      pagamentos: { orderBy: { createdAt: "desc" }, take: 1 },
+    },
+  });
+  if (!p) return null;
+
+  const pag = p.pagamentos[0] ?? null;
+
+  return {
+    id: p.id,
+    numero: p.numero,
+    status: p.status,
+    tipoEntrega: p.tipoEntrega,
+    formaPagamento: p.formaPagamento === "CARTAO" ? "PIX" : p.formaPagamento,
+    subtotal: Number(p.subtotal),
+    taxaEntrega: Number(p.taxaEntrega),
+    total: Number(p.total),
+    trocoPara: p.trocoPara === null ? null : Number(p.trocoPara),
+    observacao: p.observacao,
+    enderecoSnapshot: p.enderecoSnapshot,
+    complementoSnapshot: p.complementoSnapshot,
+    referenciaSnapshot: p.referenciaSnapshot,
+    bairroSnapshot: p.bairroSnapshot,
+    criadoEm: p.createdAt.toISOString(),
+    clienteNome: p.cliente.nome,
+    clienteTelefone: p.cliente.telefone,
+    podeCancelar: !STATUS_TERMINAIS.includes(p.status),
+    pagamentoStatus: pag?.status ?? null,
+    itens: p.itens.map((i) => ({
+      id: i.id,
+      nome: i.nomeProdutoSnapshot,
+      quantidade: i.quantidade,
+      tamanho: i.tamanho,
+      opcoes: Array.isArray(i.opcoes)
+        ? (i.opcoes as Array<{ grupo?: string; nome: string; precoExtra?: number }>)
+        : [],
+      precoUnitario: Number(i.precoUnitario),
+      precoTotal: Number(i.precoTotal),
+      observacao: i.observacao,
+    })),
+  };
 }
 
 /** Status que NÃO contam como faturamento (não pago / cancelado). */

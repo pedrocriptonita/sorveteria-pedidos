@@ -101,6 +101,30 @@ export interface PedidoAdminResumo {
   podeCancelar: boolean;
 }
 
+export interface PedidoAdminItemDetalhe {
+  id: string;
+  nome: string;
+  quantidade: number;
+  tamanho: string | null;
+  opcoes: Array<{ grupo?: string; nome: string; precoExtra?: number }>;
+  precoUnitario: number;
+  precoTotal: number;
+  observacao: string | null;
+}
+
+export interface PedidoAdminDetalhe extends PedidoAdminResumo {
+  subtotal: number;
+  taxaEntrega: number;
+  trocoPara: number | null;
+  observacao: string | null;
+  enderecoSnapshot: string | null;
+  complementoSnapshot: string | null;
+  referenciaSnapshot: string | null;
+  bairroSnapshot: string | null;
+  itens: PedidoAdminItemDetalhe[];
+  pagamentoStatus: string | null;
+}
+
 export interface ClienteAdmin {
   id: string;
   nome: string;

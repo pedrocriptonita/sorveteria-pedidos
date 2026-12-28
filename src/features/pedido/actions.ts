@@ -79,7 +79,7 @@ export async function criarPedido(
     return { ok: false, erro: "Informe o endereço de entrega." };
   }
 
-  const total = subtotal + taxa;
+  const total = Math.round((subtotal + taxa) * 100) / 100;
 
   // 4) Cliente (find-or-create por telefone).
   const telefone = input.cliente.telefone.replace(/\D/g, "");
@@ -197,7 +197,10 @@ export async function criarPedido(
       where: { id: pedido.id },
       data: { status: "CANCELADO" },
     });
-    console.error("Falha ao criar cobrança PIX:", (err as Error).message);
+    console.error(
+      "Falha ao criar cobrança PIX:",
+      err instanceof Error ? err.message : JSON.stringify(err),
+    );
     return {
       ok: false,
       erro: "Não foi possível gerar a cobrança PIX. Tente novamente.",

@@ -60,7 +60,7 @@ class MercadoPagoProvider implements PspProvider {
   /** Cria e retorna um cliente MP autenticado com o ACCESS_TOKEN configurado. */
   private getClient(): MercadoPagoConfig {
     return new MercadoPagoConfig({
-      accessToken: env.pspApiKey,
+      accessToken: env.pspApiKey.trim(),
       options: { timeout: 10_000 },
     });
   }
@@ -81,9 +81,12 @@ class MercadoPagoProvider implements PspProvider {
     // Formato ISO 8601 completo aceito pelo Mercado Pago (ex.: 2026-10-24T21:42:52.353Z)
     const dateOfExpiration = expiraEm.toISOString();
 
+    // Mercado Pago rejeita valores com mais de 2 casas decimais por imprecisão de ponto flutuante.
+    const valorCentavos = Math.round(input.valor * 100) / 100;
+
     const response = await paymentClient.create({
       body: {
-        transaction_amount: input.valor,
+        transaction_amount: valorCentavos,
         description: input.descricao ?? "Pedido sorveteria",
         payment_method_id: "pix",
         date_of_expiration: dateOfExpiration,
@@ -104,7 +107,7 @@ class MercadoPagoProvider implements PspProvider {
         // Mercado Pago exige URL pública HTTPS para notification_url.
         // Em localhost/dev, omitimos para não quebrar a criação da cobrança.
         notification_url: env.appUrl.startsWith("https://")
-          ? `${env.appUrl}/api/webhooks/psp`
+          ? `${env.appUrl.replace(/\/+$/, "")}/api/webhooks/psp`
           : undefined,
       },
     });

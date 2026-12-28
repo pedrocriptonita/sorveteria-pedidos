@@ -87,6 +87,9 @@ function criarImpressora() {
     config.interface = `tcp://${PRINTER_IP}:${PRINTER_PORT}`;
   } else if (PRINTER_IFACE === "printer") {
     config.interface = `printer:${PRINTER_NAME}`;
+    if (process.platform === "win32") {
+      config.driver = require("./win-spooler-driver");
+    }
   } else if (PRINTER_IFACE === "usb") {
     config.interface = PRINTER_NAME;
   }
