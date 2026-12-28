@@ -12,23 +12,17 @@ function precoBaseMontavel(produto: ProdutoView): number {
 
 function FotoPlaceholder() {
   return (
-    <div className="w-full h-full flex items-center justify-center text-5xl">
+    <div className="flex h-full w-full items-center justify-center text-5xl">
       🍧
     </div>
   );
 }
 
-/**
- * Card do produto no cardápio. O card INTEIRO é clicável e leva à página do
- * produto, onde o cliente confirma e adiciona ao carrinho — evita o "+" de
- * toque rápido (e o risco de duplicar item sem querer).
- */
 export function ProdutoCard({
   produto,
   priority = false,
 }: {
   produto: ProdutoView;
-  /** true para o primeiro card acima da dobra (melhora o LCP). */
   priority?: boolean;
 }) {
   const indisponivel = !produto.disponivel;
@@ -36,24 +30,31 @@ export function ProdutoCard({
   const conteudo = (
     <>
       {/* Área da foto */}
-      <div className="relative aspect-square rounded-t-xl overflow-hidden bg-[#fdf1f0]">
+      <div className="relative aspect-square overflow-hidden rounded-t-2xl bg-[#FFF1F1]">
         {produto.foto ? (
           <Image
             src={produto.foto}
             alt={produto.nome}
             fill
             priority={priority}
-            className="object-cover"
-            sizes="(max-width: 768px) 50vw, 200px"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 768px) 50vw, 220px"
             placeholder="blur"
-            blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZmRmMWYwIi8+PC9zdmc+"
+            blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZmZmMWYxIi8+PC9zdmc+"
           />
         ) : (
           <FotoPlaceholder />
         )}
+
+        {produto.montavel && !indisponivel ? (
+          <span className="absolute top-2 left-2 rounded-full bg-[#FFD100] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#1F1412] shadow-xs">
+            Monte
+          </span>
+        ) : null}
+
         {indisponivel ? (
-          <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
-            <span className="text-xs font-semibold text-muted-foreground bg-white/80 px-2 py-1 rounded-full">
+          <div className="absolute inset-0 flex items-center justify-center bg-white/70 backdrop-blur-[1px]">
+            <span className="rounded-full border border-[#EBDAD4] bg-white px-2.5 py-1 text-xs font-bold text-[#6B5E5B]">
               Esgotado
             </span>
           </div>
@@ -61,31 +62,50 @@ export function ProdutoCard({
       </div>
 
       {/* Info */}
-      <div className="p-3 pb-4 flex flex-col gap-1">
-        <h3 className="text-sm font-semibold text-foreground line-clamp-2 leading-tight">
+      <div className="flex flex-1 flex-col justify-between gap-2 p-3">
+        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-[#1F1412]">
           {produto.nome}
         </h3>
-        <span className="text-sm font-bold text-primary">
-          {produto.montavel
-            ? `a partir de ${formatBRL(precoBaseMontavel(produto))}`
-            : formatBRL(produto.preco ?? 0)}
-        </span>
+
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col">
+            {produto.montavel ? (
+              <span className="text-[10px] font-medium text-[#8A7A76]">
+                a partir de
+              </span>
+            ) : null}
+            <span className="text-sm font-extrabold text-[#D61A1F]">
+              {produto.montavel
+                ? formatBRL(precoBaseMontavel(produto))
+                : formatBRL(produto.preco ?? 0)}
+            </span>
+          </div>
+
+          {!indisponivel ? (
+            <span
+              aria-hidden
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D61A1F] text-white shadow-xs transition-transform group-hover:scale-105"
+            >
+              <span className="material-symbols-outlined text-[18px]">add</span>
+            </span>
+          ) : null}
+        </div>
       </div>
     </>
   );
 
   const base =
-    "bg-white rounded-xl shadow-[0px_4px_20px_rgba(0,0,0,0.06)] relative flex flex-col";
+    "group relative flex flex-col overflow-hidden rounded-2xl border border-[#F0E1DC] bg-white shadow-[0_4px_18px_rgba(31,20,18,0.05)]";
 
   if (indisponivel) {
-    return <div className={`${base} opacity-60`}>{conteudo}</div>;
+    return <div className={`${base} opacity-65`}>{conteudo}</div>;
   }
 
   return (
     <Link
       href={`/produto/${produto.id}`}
       aria-label={`Ver ${produto.nome}`}
-      className={`${base} block transition-transform active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2`}
+      className={`${base} transition-all hover:border-[#D61A1F]/40 hover:shadow-[0_6px_22px_rgba(214,26,31,0.12)] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#D61A1F] focus:ring-offset-2`}
     >
       {conteudo}
     </Link>

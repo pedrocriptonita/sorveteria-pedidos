@@ -13,10 +13,12 @@ export default function LojaLayout({
   return (
     <CartProvider>
       <HeroProvider>
-        <StoreHeader />
-        <LojaMain>{children}</LojaMain>
-        <BottomNav />
-        <ToastGlobal />
+        <div className="min-h-screen bg-[#FFF9F5] text-[#1F1412]">
+          <StoreHeader />
+          <LojaMain>{children}</LojaMain>
+          <BottomNav />
+          <ToastGlobal />
+        </div>
       </HeroProvider>
     </CartProvider>
   );

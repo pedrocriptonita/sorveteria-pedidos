@@ -25,27 +25,37 @@ export default async function ProdutoPage({
       : 0;
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Publica a foto/nome no Hero; o botão de voltar fica no header */}
+    <div className="flex flex-col gap-4">
       <SetProdutoHero foto={produto.foto} nome={produto.nome} />
 
-      {/* Ficha do produto: preço em destaque + descrição (nome fica na foto) */}
-      <div className="flex flex-col gap-2">
-        {produto.montavel ? (
-          <span className="text-sm font-medium text-muted-foreground">
-            a partir de{" "}
-            <span className="font-bold text-primary">
-              {formatBRL(precoBase)}
+      {/* Card resumo do produto */}
+      <div className="flex flex-col gap-2 rounded-2xl border border-[#F0E1DC] bg-white p-4 shadow-[0_4px_16px_rgba(31,20,18,0.05)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {produto.montavel ? (
+            <span className="text-sm font-medium text-[#6B5E5B]">
+              A partir de{" "}
+              <span className="text-xl font-extrabold text-[#D61A1F]">
+                {formatBRL(precoBase)}
+              </span>
             </span>
-          </span>
-        ) : (
-          <span className="text-3xl font-extrabold text-primary">
-            {formatBRL(produto.preco ?? 0)}
-          </span>
-        )}
+          ) : (
+            <span className="text-2xl font-extrabold text-[#D61A1F]">
+              {formatBRL(produto.preco ?? 0)}
+            </span>
+          )}
+
+          {produto.montavel ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFD100] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1F1412]">
+              <span className="material-symbols-outlined text-[13px]">
+                auto_awesome
+              </span>
+              Monte do seu jeito
+            </span>
+          ) : null}
+        </div>
 
         {produto.descricao ? (
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-sm leading-relaxed text-[#6B5E5B]">
             {produto.descricao}
           </p>
         ) : null}

@@ -8,19 +8,18 @@ import { useHero } from "./hero-context";
 
 /**
  * Gradiente do Hero conforme o tipo de produto (pela palavra no nome):
- *  - "açaí"   → roxo, lembrando a cor da fruta
- *  - "sorvete" (e padrão) → vermelho médio da marca, que destaca o nome
- * Classes completas e literais para o Tailwind detectar no build.
+ *  - "açaí"   → roxo suave da fruta
+ *  - padrão   → vermelho vibrante Qbombom
  */
 function gradienteDoProduto(nome: string): string {
   const n = nome
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+    .replace(/[\u0300-\u036f]/g, "");
   if (n.includes("acai")) {
-    return "bg-gradient-to-b from-purple-900/10 via-transparent to-purple-900";
+    return "bg-gradient-to-t from-[#3B1045]/95 via-[#3B1045]/35 to-black/20";
   }
-  return "bg-gradient-to-b from-red-600/10 via-transparent to-red-700";
+  return "bg-gradient-to-t from-[#9E0F14]/95 via-[#D61A1F]/30 to-black/20";
 }
 
 export function StoreHeader() {
@@ -32,15 +31,27 @@ export function StoreHeader() {
 
   return (
     <header
-      className={`fixed top-0 w-full z-50 bg-primary shadow-md overflow-hidden transition-[height] duration-500 ease-out ${modoProduto ? "h-48 sm:h-52 md:h-60" : "h-28 sm:h-32 md:h-36"
-        }`}
+      className={`fixed top-0 z-50 w-full overflow-hidden rounded-b-3xl bg-gradient-to-br from-[#D61A1F] via-[#C8102E] to-[#A30D12] shadow-[0_6px_24px_rgba(214,26,31,0.22)] transition-[height] duration-500 ease-out ${
+        modoProduto
+          ? "h-48 border-b-0 sm:h-52"
+          : "h-28 border-b-[3px] border-[#FFD100] sm:h-32 md:h-36"
+      }`}
     >
+      {/* Brilho decorativo sutil no modo cardápio */}
+      {!modoProduto ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-[#FFD100]/15 blur-2xl"
+        />
+      ) : null}
+
       {/* ===== Camada FOTO DO PRODUTO (modo produto) ===== */}
       <div
-        className={`absolute inset-0 transition-all duration-500 ease-out ${modoProduto
-            ? "opacity-100 scale-100"
-            : "pointer-events-none opacity-0 scale-95"
-          }`}
+        className={`absolute inset-0 transition-all duration-500 ease-out ${
+          modoProduto
+            ? "scale-100 opacity-100"
+            : "pointer-events-none scale-95 opacity-0"
+        }`}
       >
         {produtoHero?.foto ? (
           <Image
@@ -52,42 +63,47 @@ export function StoreHeader() {
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-6xl">
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#D61A1F] to-[#A30D12] text-6xl">
             🍧
           </div>
         )}
-        {/* Gradiente por tipo de produto (roxo p/ açaí, vermelho p/ sorvete) */}
         <div
           className={`absolute inset-0 ${gradienteDoProduto(produtoHero?.nome ?? "")}`}
         />
-        {/* Nome do produto sobreposto */}
-        <h1 className="absolute bottom-3 left-4 right-4 text-2xl font-extrabold text-primary-foreground drop-shadow-md line-clamp-2">
-          {produtoHero?.nome}
-        </h1>
+        <div className="absolute right-4 bottom-4 left-4 mx-auto max-w-lg">
+          <h1 className="line-clamp-2 text-2xl font-extrabold tracking-tight text-white drop-shadow-md">
+            {produtoHero?.nome}
+          </h1>
+        </div>
       </div>
 
       {/* ===== Barra de controles (sempre visível, por cima) ===== */}
-      <div className="relative z-10 flex h-28 sm:h-32 md:h-36 items-center justify-between px-4">
-        {/* Esquerda: ícone da loja (logo) OU voltar (produto) */}
+      <div className="relative z-10 mx-auto flex h-28 max-w-lg items-center justify-between px-4 sm:h-32 md:h-36">
+        {/* Esquerda: ícone da marca OU voltar */}
         {modoProduto ? (
           <Link
             href="/"
             aria-label="Voltar ao cardápio"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-black/20 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-black/30 focus:outline-none focus:ring-2 focus:ring-primary-foreground/30"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#1F1412] shadow-md backdrop-blur-sm transition hover:bg-white active:scale-95"
           >
-            <span className="material-symbols-outlined">arrow_back</span>
+            <span className="material-symbols-outlined text-[22px]">
+              arrow_back
+            </span>
           </Link>
         ) : (
-          <div className="flex h-10 w-10 items-center justify-center text-primary-foreground/80">
-            <span className="material-symbols-outlined">icecream</span>
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFD100]/20 text-[#FFD100]">
+            <span className="material-symbols-outlined text-[22px]">
+              icecream
+            </span>
           </div>
         )}
 
-        {/* Centro: logo (some no modo produto) */}
+        {/* Centro: logo Qbombom (some no modo produto) */}
         <Link
           href="/"
-          className={`flex items-center justify-center transition-opacity duration-300 ${modoProduto ? "pointer-events-none opacity-0" : "opacity-100"
-            }`}
+          className={`flex items-center justify-center transition-opacity duration-300 ${
+            modoProduto ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
           style={{ perspective: "600px" }}
         >
           {!logoError ? (
@@ -99,31 +115,39 @@ export function StoreHeader() {
               priority
               className="object-contain transition-transform duration-300 hover:scale-105"
               style={{
-                height: "60px",
+                height: "62px",
                 width: "auto",
-                transform: "rotateX(6deg) rotateY(-8deg)",
+                transform: "rotateX(5deg) rotateY(-6deg)",
                 filter:
-                  "drop-shadow(4px 6px 8px rgba(0,0,0,0.45)) drop-shadow(1px 2px 3px rgba(0,0,0,0.3))",
+                  "drop-shadow(3px 5px 8px rgba(0,0,0,0.38)) drop-shadow(0px 1px 2px rgba(0,0,0,0.25))",
                 transformStyle: "preserve-3d",
               }}
               onError={() => setLogoError(true)}
             />
           ) : (
-            <span className="text-2xl font-extrabold text-primary-foreground tracking-tight">
+            <span className="text-2xl font-extrabold tracking-tight text-white">
               Qbombom Sorvetes
             </span>
           )}
         </Link>
 
-        {/* Direita: carrinho com badge */}
+        {/* Direita: carrinho com badge amarelo ouro */}
         <Link
           href="/carrinho"
-          className={`relative flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground/80 transition-colors hover:text-primary-foreground focus:outline-none focus:ring-2 focus:ring-primary-foreground/20 ${modoProduto ? "bg-black/20 backdrop-blur-sm" : ""
-            }`}
+          aria-label="Abrir carrinho"
+          className={`relative flex h-10 w-10 items-center justify-center rounded-full transition active:scale-95 ${
+            modoProduto
+              ? "bg-white/90 text-[#1F1412] shadow-md backdrop-blur-sm hover:bg-white"
+              : "bg-white/15 text-white hover:bg-white/25"
+          }`}
         >
-          <span className="material-symbols-outlined">shopping_cart</span>
+          <span className="material-symbols-outlined text-[22px]">
+            shopping_cart
+          </span>
           {pronto && totalItens > 0 ? (
-            <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-primary-foreground border-2 border-primary" />
+            <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FFD100] px-1 text-[10px] font-extrabold text-[#1F1412] shadow-xs">
+              {totalItens}
+            </span>
           ) : null}
         </Link>
       </div>

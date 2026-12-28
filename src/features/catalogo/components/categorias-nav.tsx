@@ -7,17 +7,6 @@ interface CategoriaNavItem {
   nome: string;
 }
 
-/**
- * Barra de categorias FIXA logo abaixo do header (mesmo padrão do header e do
- * bottom-nav, ambos `fixed`). Evitamos `sticky` porque, sendo filha de um
- * container flex dentro do <main>, ela não gruda de forma confiável no mobile.
- *
- * Um espaçador em fluxo (mesma altura) reserva o espaço, já que a barra fixa
- * sai do fluxo. O scroll-spy usa um listener de scroll (mais robusto no mobile
- * que IntersectionObserver com rootMargin) para destacar a seção visível.
- *
- * As seções são renderizadas no servidor com id `cat-<id>` (ver page.tsx).
- */
 export function CategoriasNav({
   categorias,
 }: {
@@ -27,8 +16,6 @@ export function CategoriasNav({
   const navRef = useRef<HTMLDivElement>(null);
   const pillsRef = useRef<HTMLDivElement>(null);
 
-  // Scroll-spy: ao rolar, a categoria ativa é a última seção cujo topo já
-  // passou pela linha de base da barra (parte de baixo da barra fixa).
   useEffect(() => {
     if (categorias.length === 0) return;
 
@@ -51,7 +38,6 @@ export function CategoriasNav({
     };
   }, [categorias]);
 
-  // Mantém a pill ativa centralizada — SÓ no eixo horizontal da própria barra.
   useEffect(() => {
     const container = pillsRef.current;
     if (!ativo || !container) return;
@@ -74,16 +60,15 @@ export function CategoriasNav({
 
   return (
     <>
-      {/* Espaçador em fluxo: reserva o espaço da barra fixa. */}
-      <div aria-hidden className="h-[52px]" />
+      <div aria-hidden className="h-[58px]" />
       <div
         ref={navRef}
-        className="fixed inset-x-0 top-28 z-40 h-[52px] border-b border-border bg-background shadow-[0_4px_12px_rgba(0,0,0,0.06)] sm:top-32 md:top-36"
+        className="fixed inset-x-0 top-28 z-40 h-[58px] border-b border-[#F0E1DC] bg-[#FFF9F5]/95 shadow-[0_4px_14px_rgba(31,20,18,0.05)] backdrop-blur-md sm:top-32 md:top-36"
       >
-        <div className="mx-auto flex h-full max-w-md items-center px-4">
+        <div className="mx-auto flex h-full max-w-lg items-center px-4">
           <div
             ref={pillsRef}
-            className="no-scrollbar flex gap-3 overflow-x-auto"
+            className="no-scrollbar flex gap-2.5 overflow-x-auto py-1"
           >
             {categorias.map((cat) => {
               const isAtivo = cat.id === ativo;
@@ -93,12 +78,18 @@ export function CategoriasNav({
                   type="button"
                   data-cat={cat.id}
                   onClick={() => aoClicar(cat.id)}
-                  className={`whitespace-nowrap rounded-full px-5 py-2 text-sm font-semibold transition-all ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all active:scale-95 ${
                     isAtivo
-                      ? "bg-primary text-white shadow-sm"
-                      : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                      ? "bg-[#D61A1F] text-white shadow-[0_3px_10px_rgba(214,26,31,0.28)]"
+                      : "border border-[#EBDAD4] bg-white text-[#4E3E3B] hover:border-[#D61A1F]/40 hover:text-[#D61A1F]"
                   }`}
                 >
+                  {isAtivo ? (
+                    <span
+                      aria-hidden
+                      className="h-1.5 w-1.5 rounded-full bg-[#FFD100]"
+                    />
+                  ) : null}
                   {cat.nome}
                 </button>
               );

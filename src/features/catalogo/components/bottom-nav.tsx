@@ -15,49 +15,53 @@ export function BottomNav() {
   const { totalItens, pronto } = useCart();
 
   return (
-    <nav className="fixed bottom-0 w-full z-50 rounded-t-2xl bg-background/90 backdrop-blur-md shadow-[0px_-4px_20px_rgba(0,0,0,0.06)] border-t border-border/40 flex justify-around items-center h-20 px-4">
-      {NAV.map(({ href, icon, label }) => {
-        const isActive =
-          href === "/" ? pathname === "/" : pathname.startsWith(href);
-        const isCarrinho = href === "/carrinho";
+    <nav className="fixed bottom-0 z-50 w-full rounded-t-3xl border-t border-[#F0E1DC] bg-white/95 shadow-[0_-6px_24px_rgba(31,20,18,0.08)] backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-lg items-center justify-around px-4">
+        {NAV.map(({ href, icon, label }) => {
+          const isActive =
+            href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const isCarrinho = href === "/carrinho";
 
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={`flex flex-col items-center justify-center w-16 h-full transition-all active:scale-90 ${
-              isActive ? "text-primary" : "text-muted-foreground"
-            }`}
-          >
-            <div
-              className={`relative px-4 py-1 rounded-full mb-1 transition-colors ${
-                isActive ? "bg-primary/10" : ""
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={`flex h-full w-20 flex-col items-center justify-center transition-all active:scale-90 ${
+                isActive ? "text-[#D61A1F]" : "text-[#8A7A76]"
               }`}
             >
-              <span
-                className="material-symbols-outlined"
-                style={
-                  isActive
-                    ? { fontVariationSettings: "'FILL' 1" }
-                    : undefined
-                }
+              <div
+                className={`relative mb-1 rounded-full px-4 py-1 transition-colors ${
+                  isActive ? "bg-[#FFF1F1]" : ""
+                }`}
               >
-                {icon}
+                <span
+                  className="material-symbols-outlined text-[24px]"
+                  style={
+                    isActive
+                      ? { fontVariationSettings: "'FILL' 1" }
+                      : undefined
+                  }
+                >
+                  {icon}
+                </span>
+                {isCarrinho && pronto && totalItens > 0 ? (
+                  <span className="absolute -top-0.5 right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#FFD100] px-1 text-[10px] font-extrabold text-[#1F1412] shadow-2xs">
+                    {totalItens}
+                  </span>
+                ) : null}
+              </div>
+              <span
+                className={`text-[11px] leading-none ${
+                  isActive ? "font-bold" : "font-medium"
+                }`}
+              >
+                {label}
               </span>
-              {isCarrinho && pronto && totalItens > 0 ? (
-                <span className="absolute top-0.5 right-1 w-2 h-2 bg-primary rounded-full border border-background" />
-              ) : null}
-            </div>
-            <span
-              className={`text-[11px] leading-none ${
-                isActive ? "font-bold" : "font-medium"
-              }`}
-            >
-              {label}
-            </span>
-          </Link>
-        );
-      })}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }
