@@ -63,6 +63,12 @@ export default async function AdminHome() {
 
   const atalhos = [
     {
+      href: "/cozinha",
+      icon: "skillet",
+      titulo: "Painel da Cozinha (KDS)",
+      desc: "Acompanhar preparo e reimpressão",
+    },
+    {
       href: "/admin/catalogo",
       icon: "icecream",
       titulo: "Catálogo",
@@ -102,21 +108,33 @@ export default async function AdminHome() {
           </p>
         </div>
 
-        <Link
-          href="/admin/config"
-          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-            config.pausado
-              ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
-              : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-          }`}
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${
-              config.pausado ? "bg-amber-500" : "bg-emerald-500"
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/cozinha"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-primary/90"
+          >
+            <span className="material-symbols-outlined text-[16px]">
+              skillet
+            </span>
+            Abrir Cozinha (KDS)
+          </Link>
+
+          <Link
+            href="/admin/config"
+            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              config.pausado
+                ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
             }`}
-          />
-          {config.pausado ? "Loja pausada" : "Recebendo pedidos"}
-        </Link>
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                config.pausado ? "bg-amber-500" : "bg-emerald-500"
+              }`}
+            />
+            {config.pausado ? "Loja pausada" : "Recebendo pedidos"}
+          </Link>
+        </div>
       </header>
 
       {/* Indicadores do dia */}

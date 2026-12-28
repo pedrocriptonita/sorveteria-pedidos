@@ -15,6 +15,7 @@ export const ADMIN_NAV_ITEMS = [
   { href: "/admin/pedidos", icon: "receipt_long", label: "Pedidos" },
   { href: "/admin/clientes", icon: "group", label: "Clientes" },
   { href: "/admin/config", icon: "settings", label: "Configurações" },
+  { href: "/cozinha", icon: "skillet", label: "Cozinha (KDS)", externalHint: true },
 ];
 
 function isItemActive(
@@ -70,7 +71,12 @@ export function AdminNav({
             >
               {it.icon}
             </span>
-            <span>{it.label}</span>
+            <span className="flex-1">{it.label}</span>
+            {it.externalHint ? (
+              <span className="material-symbols-outlined text-[15px] text-neutral-300 group-hover:text-neutral-500">
+                open_in_new
+              </span>
+            ) : null}
           </Link>
         );
       })}
