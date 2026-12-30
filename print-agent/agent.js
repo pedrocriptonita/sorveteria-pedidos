@@ -97,6 +97,22 @@ function criarImpressora() {
   return new ThermalPrinter(config);
 }
 
+// ─── Helpers de formatação ───────────────────────────────────────────────────
+function formatarMoeda(valor) {
+  return `R$ ${Number(valor).toFixed(2).replace(".", ",")}`;
+}
+
+function formatarTelefone(tel) {
+  const digits = String(tel || "").replace(/\D/g, "");
+  if (digits.length === 11) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  }
+  return String(tel || "");
+}
+
 // ─── Formata e imprime uma comanda ────────────────────────────────────────────
 async function imprimirComanda(conteudo) {
   const printer = criarImpressora();
@@ -128,6 +144,15 @@ async function imprimirComanda(conteudo) {
     timeZone: "America/Sao_Paulo",
   });
   printer.println(`Hora: ${horario}`);
+
+  // Cliente e telefone
+  if (conteudo.clienteNome) {
+    printer.println(`Cliente: ${conteudo.clienteNome}`);
+  }
+  if (conteudo.clienteTelefone) {
+    printer.println(`Tel: ${formatarTelefone(conteudo.clienteTelefone)}`);
+  }
+
   printer.drawLine();
 
   // Itens
@@ -152,13 +177,27 @@ async function imprimirComanda(conteudo) {
 
   printer.drawLine();
 
-  // Total
+  // Total e pagamento / troco
   printer.bold(true);
   printer.alignRight();
-  printer.println(`TOTAL: R$ ${conteudo.total.toFixed(2).replace(".", ",")}`);
+  printer.println(`TOTAL: ${formatarMoeda(conteudo.total)}`);
   printer.bold(false);
-  printer.alignCenter();
 
+  if (conteudo.formaPagamento) {
+    printer.alignLeft();
+    printer.println(`Pagamento: ${conteudo.formaPagamento}`);
+    if (conteudo.formaPagamento === "DINHEIRO" && conteudo.trocoPara) {
+      const troco = Number(conteudo.trocoPara) - Number(conteudo.total);
+      printer.println(`Troco para: ${formatarMoeda(conteudo.trocoPara)}`);
+      if (troco > 0) {
+        printer.bold(true);
+        printer.println(`Troco: ${formatarMoeda(troco)}`);
+        printer.bold(false);
+      }
+    }
+  }
+
+  printer.alignCenter();
   printer.newLine();
   printer.newLine();
   printer.cut();

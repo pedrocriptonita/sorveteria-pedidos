@@ -165,7 +165,19 @@ export async function criarPedido(
     });
     await enfileirarImpressao(
       pedido.id,
-      comandaDeItens(pedido.numero, input.tipoEntrega, itens, total, pedido.observacao ?? undefined),
+      comandaDeItens(
+        pedido.numero,
+        input.tipoEntrega,
+        itens,
+        total,
+        pedido.observacao ?? undefined,
+        {
+          clienteNome: cliente.nome,
+          clienteTelefone: cliente.telefone,
+          formaPagamento: pedido.formaPagamento,
+          trocoPara: pedido.trocoPara ? Number(pedido.trocoPara) : undefined,
+        },
+      ),
     );
     return { ok: true, pedidoId: pedido.id };
   }

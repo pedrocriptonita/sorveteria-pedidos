@@ -14,7 +14,14 @@ import { comandaDePedido } from "./comanda";
 async function confirmarPedidoPorTxid(txid: string): Promise<void> {
   const pagamento = await prisma.pagamento.findUnique({
     where: { pspTxid: txid },
-    include: { pedido: { include: { itens: true } } },
+    include: {
+      pedido: {
+        include: {
+          itens: true,
+          cliente: { select: { nome: true, telefone: true } },
+        },
+      },
+    },
   });
   if (!pagamento) return;
 

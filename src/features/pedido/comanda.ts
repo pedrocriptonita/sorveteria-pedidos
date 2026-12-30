@@ -1,5 +1,5 @@
 import "server-only";
-import type { Pedido, ItemPedido } from "@prisma/client";
+import type { FormaPagamento, Pedido, ItemPedido } from "@prisma/client";
 import type { ComandaPayload } from "@/lib/print/types";
 import type { OpcaoResumo } from "@/features/catalogo/types";
 import type { ItemRecalculado } from "./types";
@@ -12,6 +12,13 @@ function detalhe(tamanho: string | null, opcoes: OpcaoResumo[]): string {
   return partes.join(" · ");
 }
 
+interface ComandaExtras {
+  clienteNome?: string;
+  clienteTelefone?: string;
+  formaPagamento?: FormaPagamento;
+  trocoPara?: number;
+}
+
 /** Constrói a comanda a partir dos itens recalculados (no momento da criação). */
 export function comandaDeItens(
   numeroPedido: number,
@@ -19,10 +26,15 @@ export function comandaDeItens(
   itens: ItemRecalculado[],
   total: number,
   observacao?: string,
+  extras?: ComandaExtras,
 ): ComandaPayload {
   return {
     numeroPedido,
     tipoEntrega,
+    clienteNome: extras?.clienteNome,
+    clienteTelefone: extras?.clienteTelefone,
+    formaPagamento: extras?.formaPagamento,
+    trocoPara: extras?.trocoPara,
     itens: itens.map((i) => ({
       nome: i.nomeProduto,
       quantidade: i.quantidade,
@@ -37,13 +49,20 @@ export function comandaDeItens(
   };
 }
 
-/** Constrói a comanda a partir de um Pedido já persistido (confirmação PIX). */
+/** Constrói a comanda a partir de um Pedido já persistido (confirmação PIX / reimpressão). */
 export function comandaDePedido(
-  pedido: Pedido & { itens: ItemPedido[] },
+  pedido: Pedido & {
+    itens: ItemPedido[];
+    cliente?: { nome: string; telefone: string } | null;
+  },
 ): ComandaPayload {
   return {
     numeroPedido: pedido.numero,
     tipoEntrega: pedido.tipoEntrega,
+    clienteNome: pedido.cliente?.nome,
+    clienteTelefone: pedido.cliente?.telefone,
+    formaPagamento: pedido.formaPagamento,
+    trocoPara: pedido.trocoPara ? Number(pedido.trocoPara) : undefined,
     itens: pedido.itens.map((i) => {
       const opcoes = (i.opcoes as OpcaoResumo[] | null) ?? [];
       return {

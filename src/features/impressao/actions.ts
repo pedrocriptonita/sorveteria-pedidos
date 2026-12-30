@@ -71,7 +71,10 @@ export async function reimprimirAction(formData: FormData) {
 
   const pedido = await prisma.pedido.findUnique({
     where: { id: pedidoId },
-    include: { itens: true },
+    include: {
+      itens: true,
+      cliente: { select: { nome: true, telefone: true } },
+    },
   });
   if (!pedido) return;
 
